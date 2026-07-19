@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>SunLiteSara — Script Outline Builder</title>
+<style>
+  :root{
+    --cream:#F2E9D8;
+    --cream-deep:#e9ddc4;
+    --terracotta:#C97B5A;
+    --terracotta-deep:#a85f42;
+    --gold:#C9A227;
+    --ink:#33291f;
+    --ink-soft:#6b5f4f;
+    --paper:#fffdf8;
+    --line:#e0d3b8;
+    --sage:#7a8b6f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;}
+  .sls-app{
+    font-family:'Georgia', 'Iowan Old Style', serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100%;
+    padding:20px 14px 60px;
+  }
+  @media (min-width:640px){
+    .sls-app{padding:32px 20px 60px;}
+  }
+  .sls-wrap{max-width:820px;margin:0 auto;}
+  .sls-head{text-align:center;margin-bottom:22px;}
+  .sls-mark{
+    font-size:26px;font-weight:700;color:var(--terracotta);letter-spacing:0.01em;
+  }
+  @media (min-width:640px){ .sls-mark{font-size:30px;} }
+  .sls-sub{
+    font-family:Georgia, serif;font-style:italic;color:var(--ink-soft);font-size:14px;margin-top:4px;
+  }
+  .sls-title{
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold);
+    margin-top:12px;font-weight:700;
+  }
+  @media (min-width:640px){ .sls-title{font-size:13px;letter-spacing:0.14em;} }
+
+  /* Filmstrip signature element */
+  .filmstrip{
+    display:flex;gap:4px;margin:18px 0 24px;padding:8px;background:var(--ink);border-radius:10px;
+    overflow-x:auto;
+  }
+  @media (min-width:640px){ .filmstrip{gap:6px;padding:10px;margin:22px 0 30px;} }
+  .frame{
+    flex:1;min-width:44px;height:38px;border-radius:4px;background:#4a3f30;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system, sans-serif;font-size:9px;color:#a99a82;letter-spacing:0.03em;
+    text-transform:uppercase;font-weight:600;transition:background .35s ease, color .35s ease;
+    text-align:center;padding:2px;
+  }
+  @media (min-width:640px){ .frame{height:40px;font-size:10px;} }
+  .frame.filled{background:var(--terracotta);color:#fff;}
+  .frame::before, .frame::after{
+    content:"";position:absolute;top:-6px;width:6px;height:4px;background:var(--cream);left:8px;
+  }
+  .frame::after{left:auto;right:8px;}
+
+  .sls-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:10px;
+    padding:18px 16px;margin-bottom:16px;
+  }
+  @media (min-width:640px){ .sls-card{padding:24px 26px;margin-bottom:20px;} }
+  .sls-card h2{
+    font-size:16px;margin:0 0 4px;color:var(--terracotta-deep);
+  }
+  @media (min-width:640px){ .sls-card h2{font-size:18px;} }
+  .sls-help{
+    font-family:-apple-system, sans-serif;font-size:12.5px;color:var(--ink-soft);margin:0 0 14px;line-height:1.5;
+  }
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-family:-apple-system, sans-serif;font-size:12px;font-weight:700;
+    text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-soft);margin-bottom:6px;
+    line-height:1.4;
+  }
+  .field input[type=text], .field textarea, .field select{
+    width:100%;font-family:Georgia, serif;font-size:16px;padding:12px 12px;
+    border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);
+    resize:vertical;min-height:44px;
+  }
+  .field textarea{min-height:64px;line-height:1.4;}
+  .field input:focus, .field textarea:focus, .field select:focus{
+    outline:2px solid var(--gold);outline-offset:1px;
+  }
+  .radio-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .radio-pill{
+    font-family:-apple-system, sans-serif;font-size:13.5px;padding:11px 16px;border-radius:20px;
+    border:1.5px solid var(--line);cursor:pointer;background:#fff;color:var(--ink-soft);font-weight:600;
+    transition:all .15s ease;min-height:44px;display:flex;align-items:center;
+  }
+  .radio-pill.active{
+    background:var(--terracotta);border-color:var(--terracotta);color:#fff;
+  }
+  .hook-suggest{
+    display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;
+  }
+  .hook-chip{
+    font-family:-apple-system, sans-serif;font-size:12.5px;background:var(--cream-deep);
+    border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:14px;cursor:pointer;
+    min-height:36px;display:flex;align-items:center;
+  }
+  .hook-chip:active, .hook-chip:hover{background:var(--gold);color:#fff;border-color:var(--gold);}
+
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  button{font-family:-apple-system, sans-serif;}
+  button.primary{
+    font-weight:700;font-size:14.5px;min-height:46px;
+    background:var(--terracotta);color:#fff;border:none;padding:12px 22px;border-radius:8px;cursor:pointer;
+  }
+  button.primary:active, button.primary:hover{background:var(--terracotta-deep);}
+  button.ghost{
+    font-weight:700;font-size:13.5px;min-height:46px;
+    background:transparent;color:var(--terracotta-deep);border:1.5px solid var(--terracotta);
+    padding:10px 18px;border-radius:8px;cursor:pointer;
+  }
+  button.ghost:active, button.ghost:hover{background:var(--cream-deep);}
+  button.icon-btn{
+    background:none;border:none;font-size:13px;font-weight:700;cursor:pointer;
+    padding:8px 10px;min-height:36px;color:var(--terracotta-deep);
+  }
+  button.icon-btn.subtle{color:var(--ink-soft);}
+  button.icon-btn.sage{color:var(--sage);}
+
+  .disclosure-flag{
+    background:#fdf3e7;border:1px solid var(--gold);border-radius:8px;padding:12px 14px;
+    font-family:-apple-system, sans-serif;font-size:13px;color:#7a5e12;margin-top:10px;line-height:1.5;
+  }
+
+  .outline-out h3{
+    font-size:14px;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold);
+    font-family:-apple-system, sans-serif;margin:0 0 4px;
+  }
+  .beat{border-left:3px solid var(--terracotta);padding:4px 0 14px 14px;margin-bottom:6px;}
+  .beat:last-child{margin-bottom:0;}
+  .beat .beatlabel{
+    font-family:-apple-system, sans-serif;font-weight:700;font-size:11.5px;color:var(--terracotta-deep);
+    text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;
+  }
+  .beat .beattext{font-size:15px;line-height:1.5;white-space:pre-wrap;}
+  .beat .beattext.empty{color:#b5a892;font-style:italic;}
+
+  .draft-note{
+    font-family:-apple-system, sans-serif;font-size:12px;color:var(--sage);margin:0 0 14px;
+    display:none;align-items:center;gap:6px;
+  }
+  .draft-note.show{display:flex;}
+
+  .search-row{margin-bottom:14px;}
+  .search-row input{
+    width:100%;font-family:-apple-system, sans-serif;font-size:15px;padding:11px 12px;
+    border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);min-height:44px;
+  }
+  .filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .filter-pill{
+    font-family:-apple-system, sans-serif;font-size:12.5px;padding:8px 14px;border-radius:16px;
+    border:1.5px solid var(--line);cursor:pointer;background:#fff;color:var(--ink-soft);font-weight:600;
+  }
+  .filter-pill.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+  .saved-list{font-family:-apple-system, sans-serif;font-size:13px;}
+  .saved-item{
+    padding:12px 0;border-bottom:1px solid var(--line);
+  }
+  .saved-item:last-child{border-bottom:none;}
+  .saved-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .saved-item-title{font-weight:700;color:var(--ink);font-size:14px;}
+  .saved-item-title .filmed-badge{
+    display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--sage);
+    padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:middle;text-transform:uppercase;
+  }
+  .saved-item-meta{color:#b5a892;font-size:12px;margin-top:2px;}
+  .saved-item-actions{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px;}
+  .empty-note{font-family:-apple-system, sans-serif;font-size:13px;color:var(--ink-soft);}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;font-family:-apple-system, sans-serif;font-size:13px;
+    padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .25s ease;pointer-events:none;
+    max-width:88vw;text-align:center;z-index:50;
+  }
+  .toast.show{opacity:1;}
+
+  .print-header{display:none;}
+
+  @media print{
+    body * { visibility:hidden; }
+    #outCard, #outCard *{ visibility:visible; }
+    #outCard{
+      position:absolute; top:0; left:0; width:100%;
+      border:none; box-shadow:none; padding:0; margin:0;
+    }
+    #outCard .btn-row{ display:none !important; }
+    #outCard h2{ display:none; }
+    .print-header{
+      display:block !important;
+      text-align:center; margin-bottom:22px; padding-bottom:14px;
+      border-bottom:2px solid var(--terracotta);
+    }
+    .print-header .pmark{
+      font-size:24px; font-weight:700; color:var(--terracotta);
+    }
+    .print-header .pmeta{
+      font-family:-apple-system, sans-serif; font-size:11px; color:#777; margin-top:2px;
+    }
+    .beat{ break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sls-app">
+  <div class="sls-wrap">
+
+    <div class="sls-head">
+      <div class="sls-mark">SunLiteSara</div>
+      <div class="sls-sub">Script Outline Builder</div>
+      <div class="sls-title">Hook · Context · Demo · Result · Verdict · CTA</div>
+    </div>
+
+    <div class="filmstrip" id="filmstrip">
+      <div class="frame" data-beat="hook">Hook</div>
+      <div class="frame" data-beat="context">Context</div>
+      <div class="frame" data-beat="demo">Demo</div>
+      <div class="frame" data-beat="result">Result</div>
+      <div class="frame" data-beat="verdict">Verdict</div>
+      <div class="frame" data-beat="cta">CTA</div>
+    </div>
+
+    <div class="sls-card">
+      <h2>1. What kind of video is this?</h2>
+      <p class="sls-help">This decides which prompts and hook lines show up below.</p>
+      <div class="radio-row" id="modeRow">
+        <div class="radio-pill active" data-mode="spec">Spec video (one of the four)</div>
+        <div class="radio-pill" data-mode="brief">Paid brand brief</div>
+      </div>
+    </div>
+
+    <div class="sls-card" id="specTypeCard">
+      <h2>2. Which format?</h2>
+      <div class="field">
+        <select id="specType">
+          <option value="skincare">Video 1 — Skincare Routine / "Honest First Impressions"</option>
+          <option value="hometour">Video 2 — Home Tour Segment</option>
+          <option value="problem">Video 3 — Problem/Solution Demo</option>
+          <option value="unboxing">Video 4 — Unboxing / First Use Reaction</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sls-card" id="briefCard" style="display:none;">
+      <h2>2. Brand brief details</h2>
+      <p class="sls-help">Pulled from Section 4's Brand-Brief Framework — extract these straight from whatever the brand sends over.</p>
+      <div class="field">
+        <label>Niche for this deliverable</label>
+        <select id="briefNiche">
+          <option>Skincare/Beauty</option>
+          <option>Home/Lifestyle</option>
+          <option>Food/Kitchen</option>
+          <option>Fashion/Accessories</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Required talking points / claims</label>
+        <textarea id="briefTalking" placeholder="e.g. mention the niacinamide + peptide blend, dermatologist-tested"></textarea>
+      </div>
+      <div class="field">
+        <label>Required CTA (exact wording if given)</label>
+        <textarea id="briefCTA" placeholder="e.g. &quot;Use code SARA20 at checkout — link in bio&quot;"></textarea>
+      </div>
+      <div class="disclosure-flag">Disclosure reminder: this video needs "#ad" or "#sponsored" up front in the caption, plus a spoken line like "this video is sponsored by ___" in the Context beat. Non-negotiable, per Section 4.</div>
+    </div>
+
+    <div class="sls-card">
+      <h2>3. The specifics</h2>
+      <p class="sls-help">Short answers only — this is note-card material, not a transcript. The chips under each field are example sentences to click in as a starting point — swap in her own product, detail, and wording before filming.</p>
+      <p class="draft-note" id="draftNote">↺ Restored your in-progress draft. <button type="button" class="icon-btn subtle" style="text-decoration:underline;padding:0;min-height:auto;" onclick="dismissDraftNote()">dismiss</button></p>
+      <div class="field">
+        <label>Product / thing being featured</label>
+        <input type="text" id="product" placeholder="e.g. Herbal Face Food retinol serum">
+      </div>
+
+      <div class="field">
+        <label id="hookLabel">Hook — the opening line</label>
+        <textarea id="hook" placeholder="Pick a suggestion below or write your own"></textarea>
+        <div class="hook-suggest" id="hookSuggest"></div>
+      </div>
+
+      <div class="field">
+        <label id="contextLabel">Context / setup</label>
+        <textarea id="context" placeholder="Pick a suggestion below or write your own"></textarea>
+        <div class="hook-suggest" id="contextSuggest"></div>
+      </div>
+
+      <div class="field">
+        <label id="demoLabel">Demonstration</label>
+        <textarea id="demo" placeholder="Pick a suggestion below or write your own"></textarea>
+        <div class="hook-suggest" id="demoSuggest"></div>
+      </div>
+
+      <div class="field">
+        <label id="resultLabel">Specific result</label>
+        <textarea id="result" placeholder="Pick a suggestion below or write your own"></textarea>
+        <div class="hook-suggest" id="resultSuggest"></div>
+      </div>
+
+      <div class="field">
+        <label id="verdictLabel">Verdict / close</label>
+        <textarea id="verdict" placeholder="Pick a suggestion below or write your own"></textarea>
+        <div class="hook-suggest" id="verdictSuggest"></div>
+      </div>
+
+      <div class="field" id="ctaField">
+        <label>Soft CTA (spec videos only)</label>
+        <textarea id="cta" placeholder="Pick a suggestion below or write your own"></textarea>
+        <div class="hook-suggest" id="ctaSuggest"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" onclick="buildOutline()">Build outline</button>
+        <button class="ghost" onclick="clearForm()">Clear</button>
+      </div>
+    </div>
+
+    <div class="sls-card outline-out" id="outCard" style="display:none;">
+      <h2>Your outline</h2>
+      <div class="print-header">
+        <div class="pmark">SunLiteSara</div>
+        <div class="pmeta">Script Outline — Generated <span id="printDate"></span></div>
+      </div>
+      <div id="outBody"></div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="primary" onclick="shareOutline()">Share</button>
+        <button class="ghost" onclick="copyOutline()">Copy</button>
+        <button class="ghost" onclick="saveOutline()">Save</button>
+        <button class="ghost" onclick="saveAsPDF()">Save as PDF</button>
+      </div>
+    </div>
+
+    <div class="sls-card">
+      <h2>Saved outlines</h2>
+      <div class="search-row">
+        <input type="text" id="searchBox" placeholder="Search by product or title…" oninput="renderSaved()">
+      </div>
+      <div class="filter-row" id="filterRow">
+        <div class="filter-pill active" data-filter="all">All</div>
+        <div class="filter-pill" data-filter="pending">Not filmed</div>
+        <div class="filter-pill" data-filter="filmed">Filmed</div>
+      </div>
+      <div id="savedList" class="saved-list"><p class="empty-note">Nothing saved yet — build one above and save it.</p></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BANK = {
+  skincare: {
+    label: "Skincare Routine",
+    hooks: [
+      "I've been using this for two weeks and I have thoughts.",
+      "I didn't expect to actually notice a difference from this.",
+      "Here's what a retinol serum actually does after 40 — no filter, no hype."
+    ],
+    prompts: {
+      context: "What were you hoping this would fix?",
+      demo: "Apply it on camera — name the texture and how it feels going on.",
+      result: "One concrete, observed change (\"softer by day ten,\" not \"amazing\")."
+    },
+    examples: {
+      context: [
+        "I've been hearing about this ingredient forever and finally decided to try it for my fine lines.",
+        "My skin's been drier than usual this year, so I wanted something gentle but actually effective."
+      ],
+      demo: [
+        "Just a pea-sized amount, patted in instead of rubbed — that's the difference maker with this one.",
+        "I do this every night after cleansing, before anything heavier goes on top."
+      ],
+      result: [
+        "By day ten, the fine lines around my eyes looked noticeably softer.",
+        "My skin held onto moisture through the whole day instead of getting tight by afternoon."
+      ]
+    }
+  },
+  hometour: {
+    label: "Home Tour",
+    hooks: [
+      "Come see how I actually keep this drawer from turning into chaos.",
+      "This is the one system in my kitchen that's never fallen apart.",
+      "If you've ever opened a cabinet and immediately regretted it — this fixes that."
+    ],
+    prompts: {
+      context: "What did this space used to look/feel like before the current system?",
+      demo: "Walk through the space naturally, naming 2–3 items as the camera moves.",
+      result: "One clear reason this product earned a permanent spot."
+    },
+    examples: {
+      context: [
+        "This drawer used to be a mess I actively avoided opening in front of guests.",
+        "I reorganize this space every Sunday, and it actually stays this way all week now."
+      ],
+      demo: [
+        "Everything has a spot — lids on the left, containers stacked by size on the right.",
+        "I keep this one on the counter because I actually reach for it every single day."
+      ],
+      result: [
+        "This system has held up for three months without me touching it once.",
+        "I haven't lost a matching lid since I started organizing it this way."
+      ]
+    }
+  },
+  problem: {
+    label: "Problem/Solution",
+    hooks: [
+      "Under-eye puffiness after 40 is a whole personality trait — here's what actually helps.",
+      "I used to think this stain was permanent. It wasn't.",
+      "Nobody warned me this would happen to my skin at this age — but here's the fix."
+    ],
+    prompts: {
+      context: "Name the problem plainly — relatable beats dramatic.",
+      demo: "Show the product solving it in real time.",
+      result: "Show the after and name the specific change."
+    },
+    examples: {
+      context: [
+        "Under-eye puffiness shows up the second I don't sleep enough, and this week was rough.",
+        "This stain sat on my counter for a week and nothing I tried touched it."
+      ],
+      demo: [
+        "I rolled this under my eyes for about 30 seconds, cold straight from the fridge.",
+        "One spray, thirty seconds sitting, then just wiped it away — no scrubbing."
+      ],
+      result: [
+        "The puffiness visibly went down within a couple of minutes.",
+        "The stain lifted completely on the first try — I genuinely didn't expect that."
+      ]
+    }
+  },
+  unboxing: {
+    label: "Unboxing / First Use",
+    hooks: [
+      "I've been wanting to try this for a while — let's see.",
+      "First impressions, no research beforehand, just me and the box.",
+      "I'll be honest about whether this lives up to it."
+    ],
+    prompts: {
+      context: "Why did this particular product catch your attention?",
+      demo: "Open it, react to packaging/texture/scent, then a first use.",
+      result: "An honest first-use impression — not a verdict yet, it's day one."
+    },
+    examples: {
+      context: [
+        "I've seen this all over my feed for weeks and finally caved and ordered it.",
+        "A friend recommended this to me directly, so I wanted to see for myself."
+      ],
+      demo: [
+        "Packaging is minimal but feels sturdy — no excess plastic, which I appreciate.",
+        "First swipe: lightweight, not sticky, and it dries down fast."
+      ],
+      result: [
+        "First impression is solid — the texture and scent are exactly what I hoped for.",
+        "Nothing negative to report yet, but I'll know more in a few weeks of real use."
+      ]
+    }
+  }
+};
+
+const NICHE_EXAMPLES = {
+  "Skincare/Beauty": {
+    context: [
+      "I've been hearing about this ingredient forever and finally decided to try it for my fine lines.",
+      "My skin's been drier than usual this year, so I wanted something gentle but actually effective."
+    ],
+    demo: [
+      "Just a pea-sized amount, patted in instead of rubbed — that's the difference maker with this one.",
+      "I do this every night after cleansing, before anything heavier goes on top."
+    ],
+    result: [
+      "By day ten, the fine lines around my eyes looked noticeably softer.",
+      "My skin held onto moisture through the whole day instead of getting tight by afternoon."
+    ]
+  },
+  "Home/Lifestyle": {
+    context: [
+      "This drawer used to be a mess I actively avoided opening in front of guests.",
+      "I reorganize this space every Sunday, and it actually stays this way all week now."
+    ],
+    demo: [
+      "Everything has a spot — lids on the left, containers stacked by size on the right.",
+      "I keep this one on the counter because I actually reach for it every single day."
+    ],
+    result: [
+      "This system has held up for three months without me touching it once.",
+      "I haven't lost a matching lid since I started organizing it this way."
+    ]
+  },
+  "Food/Kitchen": {
+    context: [
+      "I make this same lunch three times a week, so it needed to actually hold up.",
+      "I was skeptical this would replace my usual tool, but I gave it a real week's trial."
+    ],
+    demo: [
+      "It goes straight from the fridge to the table — no extra dishes, which is the whole point.",
+      "I timed it: from start to plated, this took under ten minutes."
+    ],
+    result: [
+      "It reheated without drying out, which is the part that usually goes wrong.",
+      "My kids actually finished the whole plate, which almost never happens."
+    ]
+  },
+  "Fashion/Accessories": {
+    context: [
+      "I needed something that worked from a work meeting straight into dinner without changing.",
+      "I'm usually skeptical of pieces like this holding up for someone my age, so I wanted to actually test it."
+    ],
+    demo: [
+      "I paired it with pieces I already own to see if it actually integrates into a real wardrobe.",
+      "Wore it a full day — sitting, walking, the whole range of a normal Tuesday."
+    ],
+    result: [
+      "It held its shape and didn't wrinkle by the end of the day.",
+      "I got two unprompted compliments, which says more than any spec sheet."
+    ]
+  }
+};
+
+const GENERAL_HOOKS = [
+  "Okay, nobody tells you this happens after 40, but —",
+  "I've been testing this for [X days/weeks] and here's the honest verdict.",
+  "If you've ever dealt with [problem], you need to see this."
+];
+
+const VERDICTS = [
+  "Would I buy this again? Honestly, yes — and here's why.",
+  "That's my honest take — good and not-so-good included.",
+  "That's genuinely how this stays like this — no magic, just the right system."
+];
+
+const CTAS = [
+  "I'll let you know how it holds up in a few weeks.",
+  "Let me know if you've tried this one too — curious if it's just me."
+];
+
+let mode = 'spec';
+const DRAFT_KEY = 'sls_draft_v1';
+const OUTLINE_PREFIX = 'sls_outline_';
+let currentFilter = 'all';
+let editingKey = null; // set when we're editing an existing saved outline instead of creating new
+
+document.querySelectorAll('#modeRow .radio-pill').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    document.querySelectorAll('#modeRow .radio-pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    mode = p.dataset.mode;
+    document.getElementById('specTypeCard').style.display = mode==='spec' ? 'block':'none';
+    document.getElementById('briefCard').style.display = mode==='brief' ? 'block':'none';
+    document.getElementById('ctaField').style.display = mode==='spec' ? 'block':'none';
+    refreshSuggestions();
+    saveDraft();
+  });
+});
+
+document.querySelectorAll('#filterRow .filter-pill').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    document.querySelectorAll('#filterRow .filter-pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    currentFilter = p.dataset.filter;
+    renderSaved();
+  });
+});
+
+document.getElementById('specType').addEventListener('change', ()=>{ refreshSuggestions(); saveDraft(); });
+document.getElementById('briefNiche').addEventListener('change', ()=>{ refreshSuggestions(); saveDraft(); });
+
+function chipRow(containerId, items, targetId){
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  items.forEach(text=>{
+    const chip = document.createElement('div');
+    chip.className='hook-chip';
+    chip.textContent = text.length > 46 ? text.slice(0,44)+'…' : text;
+    chip.title = text;
+    chip.onclick = ()=>{ document.getElementById(targetId).value = text; saveDraft(); };
+    c.appendChild(chip);
+  });
+}
+
+function refreshSuggestions(){
+  if(mode==='spec'){
+    const key = document.getElementById('specType').value;
+    const b = BANK[key];
+    chipRow('hookSuggest', b.hooks, 'hook');
+    document.getElementById('contextLabel').textContent = 'Context / setup — ' + b.prompts.context;
+    document.getElementById('demoLabel').textContent = 'Demonstration — ' + b.prompts.demo;
+    document.getElementById('resultLabel').textContent = 'Specific result — ' + b.prompts.result;
+    chipRow('contextSuggest', b.examples.context, 'context');
+    chipRow('demoSuggest', b.examples.demo, 'demo');
+    chipRow('resultSuggest', b.examples.result, 'result');
+  } else {
+    chipRow('hookSuggest', GENERAL_HOOKS, 'hook');
+    document.getElementById('contextLabel').textContent = 'Context / setup (include spoken disclosure line here)';
+    document.getElementById('demoLabel').textContent = 'Demonstration (work required talking points in naturally)';
+    document.getElementById('resultLabel').textContent = 'Specific result';
+    const niche = document.getElementById('briefNiche').value;
+    const ex = NICHE_EXAMPLES[niche] || NICHE_EXAMPLES["Skincare/Beauty"];
+    chipRow('contextSuggest', ex.context, 'context');
+    chipRow('demoSuggest', ex.demo, 'demo');
+    chipRow('resultSuggest', ex.result, 'result');
+  }
+  chipRow('verdictSuggest', VERDICTS, 'verdict');
+  chipRow('ctaSuggest', CTAS, 'cta');
+}
+
+function val(id){ return document.getElementById(id).value.trim(); }
+
+function lightFrame(id, on){
+  document.querySelector(`.frame[data-beat="${id}"]`).classList.toggle('filled', !!on);
+}
+
+/* ---------- Draft auto-save (localStorage) ---------- */
+
+const DRAFT_FIELDS = ['product','hook','context','demo','result','verdict','cta','briefTalking','briefCTA','briefNiche','specType'];
+
+function saveDraft(){
+  try{
+    const draft = { mode };
+    DRAFT_FIELDS.forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) draft[id] = el.value;
+    });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch(e){ /* storage unavailable — silently skip */ }
+}
+
+function restoreDraft(){
+  try{
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if(!raw) return;
+    const draft = JSON.parse(raw);
+    let hasContent = false;
+    DRAFT_FIELDS.forEach(id=>{
+      const el = document.getElementById(id);
+      if(el && draft[id]){
+        el.value = draft[id];
+        if(['product','hook','context','demo','result','verdict','cta','briefTalking','briefCTA'].includes(id) && draft[id].trim()){
+          hasContent = true;
+        }
+      }
+    });
+    if(draft.mode && draft.mode !== mode){
+      const pill = document.querySelector(`#modeRow .radio-pill[data-mode="${draft.mode}"]`);
+      if(pill) pill.click();
+    }
+    if(hasContent){
+      document.getElementById('draftNote').classList.add('show');
+    }
+  } catch(e){ /* ignore malformed draft */ }
+}
+
+function dismissDraftNote(){
+  document.getElementById('draftNote').classList.remove('show');
+}
+
+function clearDraft(){
+  try{ localStorage.removeItem(DRAFT_KEY); } catch(e){}
+  dismissDraftNote();
+}
+
+['product','hook','context','demo','result','verdict','cta','briefTalking','briefCTA'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', saveDraft);
+});
+
+/* ---------- Build outline ---------- */
+
+function buildOutline(){
+  const product = val('product') || '[product not named yet]';
+  const hook = val('hook');
+  const context = val('context');
+  const demo = val('demo');
+  const result = val('result');
+  const verdict = val('verdict');
+  const cta = mode==='spec' ? val('cta') : (val('briefCTA') || '[CTA not entered]');
+
+  ['hook','context','demo','result','verdict','cta'].forEach(b=>lightFrame(b, false));
+  lightFrame('hook', hook);
+  lightFrame('context', context);
+  lightFrame('demo', demo);
+  lightFrame('result', result);
+  lightFrame('verdict', verdict);
+  lightFrame('cta', cta && cta !== '[CTA not entered]');
+
+  let title;
+  if(mode==='spec'){
+    title = BANK[document.getElementById('specType').value].label;
+  } else {
+    title = document.getElementById('briefNiche').value + ' — Brand Brief';
+  }
+
+  let extra = '';
+  if(mode==='brief'){
+    const talking = val('briefTalking');
+    if(talking){
+      extra = `<div class="beat"><div class="beatlabel">Required talking points</div><div class="beattext">${escapeHtml(talking)}</div></div>`;
+    }
+  }
+
+  const beat = (label, text, ph) => `<div class="beat"><div class="beatlabel">${label}</div><div class="beattext ${text?'':'empty'}">${text?escapeHtml(text):ph}</div></div>`;
+
+  const html = `
+    <h3>${escapeHtml(title)} — ${escapeHtml(product)}</h3>
+    ${beat('1. Hook (0–3 sec)', hook, 'Not filled in yet')}
+    ${beat('2. Context / Setup', context, 'Not filled in yet')}
+    ${extra}
+    ${beat('3. Demonstration', demo, 'Not filled in yet')}
+    ${beat('4. Specific Result', result, 'Not filled in yet')}
+    ${beat('5. Verdict', verdict, 'Not filled in yet')}
+    ${beat('6. Soft CTA / CTA', cta, 'Not filled in yet')}
+  `;
+  document.getElementById('outBody').innerHTML = html;
+  document.getElementById('printDate').textContent = new Date().toLocaleDateString();
+  document.getElementById('outCard').style.display = 'block';
+  document.getElementById('outCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function clearForm(){
+  ['product','hook','context','demo','result','verdict','cta','briefTalking','briefCTA'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value='';
+  });
+  document.getElementById('outCard').style.display='none';
+  ['hook','context','demo','result','verdict','cta'].forEach(b=>lightFrame(b,false));
+  editingKey = null;
+  clearDraft();
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function outlineToText(){
+  return document.getElementById('outBody').innerText;
+}
+
+function copyOutline(){
+  const text = outlineToText();
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>showToast('Outline copied')).catch(()=>showToast('Copy failed — select and copy manually'));
+  } else {
+    showToast('Copy not supported — select and copy manually');
+  }
+}
+
+async function shareOutline(){
+  const text = outlineToText();
+  const titleEl = document.querySelector('#outBody h3');
+  const title = titleEl ? titleEl.innerText : 'SunLiteSara Script Outline';
+  if(navigator.share){
+    try{
+      await navigator.share({ title, text });
+    } catch(e){
+      // user cancelled the share sheet — no error needed
+    }
+  } else {
+    copyOutline();
+    showToast('Share not supported on this browser — copied instead');
+  }
+}
+
+/* ---------- Saved outlines (localStorage) ---------- */
+
+function currentFormSnapshot(){
+  return {
+    mode,
+    specType: document.getElementById('specType').value,
+    briefNiche: document.getElementById('briefNiche').value,
+    product: val('product'),
+    hook: val('hook'),
+    context: val('context'),
+    demo: val('demo'),
+    result: val('result'),
+    verdict: val('verdict'),
+    cta: val('cta'),
+    briefTalking: val('briefTalking'),
+    briefCTA: val('briefCTA')
+  };
+}
+
+function saveOutline(){
+  try{
+    if(!document.getElementById('outBody').innerHTML){
+      showToast('Build an outline first');
+      return;
+    }
+    const key = editingKey || (OUTLINE_PREFIX + Date.now());
+    const existing = editingKey ? JSON.parse(localStorage.getItem(editingKey) || '{}') : {};
+    const record = {
+      title: document.querySelector('#outBody h3') ? document.querySelector('#outBody h3').innerText : 'Untitled outline',
+      html: document.getElementById('outBody').innerHTML,
+      text: outlineToText(),
+      form: currentFormSnapshot(),
+      savedAt: existing.savedAt || new Date().toLocaleDateString(),
+      updatedAt: new Date().toLocaleDateString(),
+      filmed: existing.filmed || false
+    };
+    localStorage.setItem(key, JSON.stringify(record));
+    editingKey = key;
+    showToast(existing.savedAt ? 'Updated' : 'Saved');
+    clearDraft();
+    renderSaved();
+  } catch(e){
+    showToast('Could not save — try again');
+  }
+}
+
+function allOutlineKeys(){
+  const keys = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.indexOf(OUTLINE_PREFIX)===0) keys.push(k);
+  }
+  return keys.sort().reverse();
+}
+
+function renderSaved(){
+  const listEl = document.getElementById('savedList');
+  const query = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+  try{
+    const keys = allOutlineKeys();
+    if(keys.length===0){
+      listEl.innerHTML = '<p class="empty-note">Nothing saved yet — build one above and save it.</p>';
+      return;
+    }
+    let rows = '';
+    let shown = 0;
+    for(const k of keys){
+      let rec;
+      try{ rec = JSON.parse(localStorage.getItem(k)); } catch(e){ continue; }
+      if(!rec) continue;
+      if(currentFilter==='pending' && rec.filmed) continue;
+      if(currentFilter==='filmed' && !rec.filmed) continue;
+      const haystack = (rec.title + ' ' + (rec.form && rec.form.product ? rec.form.product : '')).toLowerCase();
+      if(query && haystack.indexOf(query)===-1) continue;
+      shown++;
+      rows += `<div class="saved-item">
+        <div class="saved-item-top">
+          <div>
+            <div class="saved-item-title">${escapeHtml(rec.title)}${rec.filmed ? '<span class="filmed-badge">Filmed</span>' : ''}</div>
+            <div class="saved-item-meta">Saved ${rec.savedAt}${rec.updatedAt && rec.updatedAt!==rec.savedAt ? ' · updated '+rec.updatedAt : ''}</div>
+          </div>
+        </div>
+        <div class="saved-item-actions">
+          <button class="icon-btn" onclick="viewSaved('${k}')">View</button>
+          <button class="icon-btn" onclick="editSaved('${k}')">Edit</button>
+          <button class="icon-btn sage" onclick="toggleFilmed('${k}')">${rec.filmed ? 'Mark not filmed' : 'Mark filmed'}</button>
+          <button class="icon-btn subtle" onclick="deleteSaved('${k}')">Delete</button>
+        </div>
+      </div>`;
+    }
+    listEl.innerHTML = rows || '<p class="empty-note">No outlines match that search/filter.</p>';
+  } catch(e){
+    listEl.innerHTML = '<p class="empty-note">Nothing saved yet — build one above and save it.</p>';
+  }
+}
+
+document.getElementById('searchBox').addEventListener('input', renderSaved);
+
+function viewSaved(key){
+  try{
+    const rec = JSON.parse(localStorage.getItem(key));
+    document.getElementById('outBody').innerHTML = rec.html;
+    document.getElementById('printDate').textContent = new Date().toLocaleDateString();
+    document.getElementById('outCard').style.display='block';
+    document.getElementById('outCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+  } catch(e){ showToast('Could not load'); }
+}
+
+function editSaved(key){
+  try{
+    const rec = JSON.parse(localStorage.getItem(key));
+    const f = rec.form || {};
+    editingKey = key;
+
+    const targetMode = f.mode || 'spec';
+    if(targetMode !== mode){
+      const pill = document.querySelector(`#modeRow .radio-pill[data-mode="${targetMode}"]`);
+      if(pill) pill.click();
+    }
+    if(f.specType) document.getElementById('specType').value = f.specType;
+    if(f.briefNiche) document.getElementById('briefNiche').value = f.briefNiche;
+    refreshSuggestions();
+
+    document.getElementById('product').value = f.product || '';
+    document.getElementById('hook').value = f.hook || '';
+    document.getElementById('context').value = f.context || '';
+    document.getElementById('demo').value = f.demo || '';
+    document.getElementById('result').value = f.result || '';
+    document.getElementById('verdict').value = f.verdict || '';
+    document.getElementById('cta').value = f.cta || '';
+    document.getElementById('briefTalking').value = f.briefTalking || '';
+    document.getElementById('briefCTA').value = f.briefCTA || '';
+
+    dismissDraftNote();
+    document.getElementById('outCard').style.display = 'none';
+    document.querySelector('.sls-card h2').scrollIntoView({behavior:'smooth', block:'start'});
+    showToast('Loaded for editing — rebuild and save to update');
+  } catch(e){ showToast('Could not load for editing'); }
+}
+
+function toggleFilmed(key){
+  try{
+    const rec = JSON.parse(localStorage.getItem(key));
+    rec.filmed = !rec.filmed;
+    localStorage.setItem(key, JSON.stringify(rec));
+    renderSaved();
+  } catch(e){ showToast('Could not update'); }
+}
+
+function deleteSaved(key){
+  try{
+    localStorage.removeItem(key);
+    if(editingKey === key) editingKey = null;
+    showToast('Deleted');
+    renderSaved();
+  } catch(e){ showToast('Could not delete'); }
+}
+
+function saveAsPDF(){
+  const outHTML = document.getElementById('outBody').innerHTML;
+  const printDate = document.getElementById('printDate').textContent;
+  const doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>SunLiteSara Script Outline</title>'
+    + '<style>'
+    + 'body{font-family: Georgia, serif; color:#33291f; max-width:680px; margin:40px auto; padding:0 20px;}'
+    + '.pmark{font-size:26px;font-weight:700;color:#C97B5A;text-align:center;}'
+    + '.pmeta{font-family:-apple-system, Helvetica, Arial, sans-serif; font-size:11px; color:#777; text-align:center; margin-bottom:20px;}'
+    + 'hr{border:none;border-top:2px solid #C97B5A;margin-bottom:24px;}'
+    + 'h3{font-size:14px;text-transform:uppercase;letter-spacing:0.06em;color:#C9A227;font-family:-apple-system, Helvetica, Arial, sans-serif;margin-bottom:16px;}'
+    + '.beat{border-left:3px solid #C97B5A;padding:4px 0 16px 14px;margin-bottom:6px;}'
+    + '.beatlabel{font-family:-apple-system, Helvetica, Arial, sans-serif;font-weight:700;font-size:12px;color:#a85f42;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;}'
+    + '.beattext{font-size:15px;line-height:1.5;white-space:pre-wrap;}'
+    + '@media print{ body{margin:0;} }'
+    + '</style></head><body>'
+    + '<div class="pmark">SunLiteSara</div>'
+    + '<div class="pmeta">Script Outline &mdash; Generated ' + printDate + '</div>'
+    + '<hr/>'
+    + outHTML
+    + '<script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<' + '/script>'
+    + '</body></html>';
+
+  const blob = new Blob([doc], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'SunLiteSara-Script-Outline.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  showToast('Downloaded — open the file, then Save as PDF from the print dialog');
+}
+
+/* ---------- Init ---------- */
+refreshSuggestions();
+restoreDraft();
+renderSaved();
+</script>
+</body>
+</html>
